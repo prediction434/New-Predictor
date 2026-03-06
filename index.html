@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PREDICTOR 4.0 - OFFICIAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon: #00ff41; --red: #ff3131; --dark: #000; --gold: #ffcc00; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Orbitron', sans-serif; }
+        body { background: var(--dark); color: white; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        
+        /* Scanline Overlay */
+        body::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); background-size: 100% 2px, 3px 100%; z-index: 5; pointer-events: none; }
+        #canvas { position: fixed; inset: 0; z-index: -1; opacity: 0.2; }
+
+        @keyframes skullPulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--neon)); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 25px var(--neon)); } }
+        @keyframes neonGlow { from { text-shadow: 0 0 5px var(--neon), 0 0 10px var(--neon); } to { text-shadow: 0 0 20px var(--neon), 0 0 35px var(--neon); } }
+
+        .section { display: none; flex-direction: column; width: 100%; max-width: 400px; padding: 25px; text-align: center; z-index: 10; }
+        .active { display: flex; }
+
+        /* Permanent Header */
+        #main-header { position: fixed; top: 20px; width: 100%; text-align: center; display: none; z-index: 100; }
+        .glow-text { color: var(--neon); font-size: 1.6rem; font-weight: 900; animation: neonGlow 1.5s infinite alternate; letter-spacing: 4px; }
+
+        .btn { width: 100%; padding: 18px; margin: 10px 0; background: transparent; border: 1px solid var(--neon); color: var(--neon); font-weight: 900; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; }
+        .btn-filled { border: 2px solid var(--neon); box-shadow: 0 0 10px rgba(0,255,65,0.3); }
+
+        /* Popup */
+        .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .popup-box { width: 85%; background: #080808; border: 2px solid var(--red); padding: 30px; text-align: center; border-radius: 10px; }
+
+        /* Welcome Screen */
+        #welcome-screen { position: fixed; inset: 0; background: black; z-index: 3000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* Game Grid */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 60px; max-height: 50vh; overflow-y: auto; scrollbar-width: none; }
+        .game-card { background: rgba(255,255,255,0.03); border: 1px solid #1a1a1a; padding: 15px; border-radius: 10px; cursor: pointer; }
+        .game-logo { width: 50px; height: 50px; border-radius: 10px; border: 1px solid var(--neon); margin-bottom: 8px; object-fit: cover; }
+
+        .ball-box { width: 140px; height: 140px; border: 4px solid var(--neon); border-radius: 50%; margin: 20px auto; display: flex; align-items: center; justify-content: center; position: relative; }
+        .spin-anim { animation: rotate 0.8s infinite linear; border: 4px dotted var(--red); position: absolute; inset: -8px; border-radius: 50%; display: none; }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="main-header">
+    <div class="glow-text">PREDICTOR 4.0</div>
+</div>
+
+<div id="welcome-screen">
+    <img src="https://i.ibb.co/C3GCD0QQ/image.jpg" style="width: 140px; animation: skullPulse 1.2s infinite;">
+    <h1 style="color: var(--neon); margin-top: 25px; letter-spacing: 5px;">WELCOME ADMIN</h1>
+</div>
+
+<div id="home-page" class="section active">
+    <img src="https://i.ibb.co/C3GCD0QQ/image.jpg" style="width: 110px; animation: skullPulse 2s infinite;">
+    <p style="color: var(--neon); font-size: 0.6rem; letter-spacing: 5px; margin-top: 15px;">⬥ VERSION 4.0 ⬥</p>
+    <h1 style="font-size: 2.2rem; margin-top: 10px;">PREDICTOR</h1>
+    <h1 style="font-size: 3rem; color: var(--red); margin-top: -15px;">4.0</h1>
+    <button class="btn btn-filled" style="margin-top: 30px;" onclick="showPage('login-page')">ACTIVATE ▶</button>
+    <button class="btn" onclick="window.location.href='https://t.me/+3yclqj4Et_UyOWFl'">JOIN CHANNEL</button>
+</div>
+
+<div id="login-page" class="section">
+    <div style="font-size: 4rem; margin-bottom: 10px;">🔑</div>
+    <h2>ACCESS <span style="color:var(--neon)">VERIFICATION</span></h2>
+    <input type="text" id="auth-key" style="width: 100%; padding: 18px; background: #111; border: 1px solid var(--neon); color: white; text-align: center; font-size: 1.2rem; outline: none;" placeholder="ENTER KEY">
+    <button class="btn btn-filled" style="margin-top: 20px;" onclick="handleLogin()">VALIDATE KEY</button>
+    <button class="btn" style="border:none; color:#555" onclick="showPage('home-page')">BACK</button>
+</div>
+
+<div id="popup" class="popup-overlay">
+    <div class="popup-box">
+        <div style="font-size: 3rem; color: var(--red); border: 2px solid var(--red); width: 60px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">✕</div>
+        <h2 style="color: var(--red); margin-top: 15px;">INVALID KEY</h2>
+        <p style="color: #666; font-size: 0.8rem; margin: 10px 0;">Contact admin for access:</p>
+        <button class="btn btn-filled" style="margin-top: 20px; background: var(--red); color: white; border: none;" onclick="window.location.href='https://t.me/AnandPredicto003'">CONTACT ADMIN</button>
+        <button class="btn" style="border-color: var(--neon); color: var(--neon); margin-top: 10px;" onclick="closePopup()">RETRY</button>
+    </div>
+</div>
+
+<div id="game-page" class="section">
+    <div class="grid">
+        <div class="game-card" onclick="selectGame('91 CLUB', 'https://i.ibb.co/gLjjBDBd/91club.png')"><img src="https://i.ibb.co/gLjjBDBd/91club.png" class="game-logo"><p style="font-size: 0.6rem;">91 CLUB</p></div>
+        <div class="game-card" onclick="selectGame('BIG DADDY', 'https://i.ibb.co/sdJYGKgN/bigdaddy.png')"><img src="https://i.ibb.co/sdJYGKgN/bigdaddy.png" class="game-logo"><p style="font-size: 0.6rem;">BIG DADDY</p></div>
+        <div class="game-card" onclick="selectGame('TIRANGA', 'https://i.ibb.co/wZV4pBWY/jalwa.png')"><img src="https://i.ibb.co/wZV4pBWY/jalwa.png" class="game-logo"><p style="font-size: 0.6rem;">TIRANGA</p></div>
+        <div class="game-card" onclick="selectGame('BDG GAME', 'https://i.ibb.co/hRBZqy4W/bdg.png')"><img src="https://i.ibb.co/hRBZqy4W/bdg.png" class="game-logo"><p style="font-size: 0.6rem;">BDG GAME</p></div>
+        <div class="game-card" onclick="selectGame('OKWIN', 'https://i.ibb.co/cSmTX1nT/okwin.png')"><img src="https://i.ibb.co/cSmTX1nT/okwin.png" class="game-logo"><p style="font-size: 0.6rem;">OKWIN</p></div>
+        <div class="game-card" onclick="selectGame('DIUWIN', 'https://i.ibb.co/Z6hp6ZRQ/diuwin.png')"><img src="https://i.ibb.co/Z6hp6ZRQ/diuwin.png" class="game-logo"><p style="font-size: 0.6rem;">DIUWIN</p></div>
+        <div class="game-card" onclick="selectGame('RAJA GAME', 'https://i.ibb.co/QvV4L9Rw/raja.png')"><img src="https://i.ibb.co/QvV4L9Rw/raja.png" class="game-logo"><p style="font-size: 0.6rem;">RAJA GAME</p></div>
+        <div class="game-card" onclick="selectGame('55 CLUB', 'https://i.ibb.co/8L41CYBC/55club.png')"><img src="https://i.ibb.co/8L41CYBC/55club.png" class="game-logo"><p style="font-size: 0.6rem;">55 CLUB</p></div>
+        <div class="game-card" onclick="selectGame('IN999', 'https://i.ibb.co/7dF8gbgG/in999.png')"><img src="https://i.ibb.co/7dF8gbgG/in999.png" class="game-logo"><p style="font-size: 0.6rem;">IN999</p></div>
+        <div class="game-card" onclick="selectGame('82 LOTTERY', 'https://i.ibb.co/vCH6504F/82lottery.png')"><img src="https://i.ibb.co/vCH6504F/82lottery.png" class="game-logo"><p style="font-size: 0.6rem;">82 LOTTERY</p></div>
+    </div>
+    <button class="btn" style="border:none; color:var(--red); font-size:0.7rem; margin-top:10px;" onclick="handleLogout()">🔴 SYSTEM LOGOUT</button>
+</div>
+
+<div id="mode-page" class="section">
+    <img id="game-icon-mode" src="" style="width: 80px; height: 80px; border: 2px solid var(--neon); border-radius: 15px; margin: 80px auto 10px;">
+    <h2 id="mode-game-title" style="color: var(--neon); margin-bottom: 25px;">GAME</h2>
+    <button class="btn btn-filled" onclick="goToPredict('WINGO 30S', 'BS', 30)">WINGO 30 SEC</button>
+    <button class="btn btn-filled" onclick="goToPredict('WINGO 60S', 'BS', 60)">WINGO 60 SEC</button>
+    <button class="btn" style="border-color: var(--gold); color: var(--gold);" onclick="goToPredict('NUMBER HACK', 'NUM', 60)">NUMBER PREDICTION</button>
+    <button class="btn" style="border:none; color:#555" onclick="showPage('game-page')">✕ BACK</button>
+</div>
+
+<div id="predict-page" class="section">
+    <img id="game-icon-final" src="" style="width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--neon); margin: 70px auto 10px;">
+    <h3 id="mode-name-label" style="color: var(--neon); font-size: 0.8rem;">WINGO</h3>
+    <div id="timer" style="color: var(--red); font-size: 2.2rem; font-weight: 900; margin: 5px 0;">00:30</div>
+    <div class="ball-box">
+        <div id="spin-border" class="spin-anim"></div>
+        <h1 id="result" style="font-size: 2.5rem;">?</h1>
+    </div>
+    <button class="btn btn-filled" onclick="generateResult()">GET RESULT 🏀</button>
+    <button class="btn" style="border:none; color:#555" onclick="showPage('mode-page')">✕ BACK</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const drops = Array(Math.floor(canvas.width/10)).fill(1);
+    function matrix() {
+        ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#00ff41'; ctx.font = '10px monospace';
+        drops.forEach((y, i) => {
+            ctx.fillText(String.fromCharCode(Math.random()*128), i*10, y*10);
+            if(y*10 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        });
+    }
+    setInterval(matrix, 50);
+
+    let activeType = 'BS'; let activeTime = 30;
+
+    function showPage(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function handleLogin() {
+        const key = document.getElementById('auth-key').value;
+        if(key === "zerotocrore10246") {
+            document.getElementById('welcome-screen').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('welcome-screen').style.display = 'none';
+                document.getElementById('main-header').style.display = 'block';
+                showPage('game-page');
+            }, 3000);
+        } else {
+            document.getElementById('popup').style.display = 'flex';
+        }
+    }
+
+    function handleLogout() {
+        document.getElementById('main-header').style.display = 'none';
+        document.getElementById('auth-key').value = "";
+        showPage('home-page');
+    }
+
+    function closePopup() { document.getElementById('popup').style.display = 'none'; }
+
+    function selectGame(name, logo) {
+        document.getElementById('mode-game-title').innerText = name;
+        document.getElementById('game-icon-mode').src = logo;
+        document.getElementById('game-icon-final').src = logo;
+        showPage('mode-page');
+    }
+
+    function goToPredict(label, type, time) {
+        activeType = type; activeTime = time;
+        document.getElementById('mode-name-label').innerText = label;
+        showPage('predict-page');
+    }
+
+    function generateResult() {
+        const border = document.getElementById('spin-border');
+        const res = document.getElementById('result');
+        border.style.display = 'block';
+        res.innerText = 'WAIT';
+        setTimeout(() => {
+            border.style.display = 'none';
+            if(activeType === 'BS') {
+                const r = Math.random() > 0.5 ? 'BIG' : 'SMALL';
+                res.innerText = r;
+                res.style.color = (r === 'BIG') ? 'var(--gold)' : '#00d2ff';
+            } else {
+                res.innerText = Math.floor(Math.random() * 10);
+                res.style.color = 'var(--neon)';
+            }
+        }, 1500);
+    }
+
+    setInterval(() => {
+        let s = new Date().getSeconds();
+        let rem = activeTime - (s % activeTime);
+        document.getElementById('timer').innerText = "00:" + (rem < 10 ? "0"+rem : rem);
+    }, 1000);
+</script>
+</body>
+</html>
